@@ -32,7 +32,7 @@ export function PWAInstallPrompt() {
             <h3 className="font-medium text-foreground dark:text-gray-200">安装应用</h3>
           </div>
           <p className="text-sm text-muted-foreground mb-3 dark:text-gray-400">
-            将Crypto分析系统添加到主屏幕，获得更好的使用体验
+            将美股分析系统添加到主屏幕，获得更好的使用体验
           </p>
           <div className="flex space-x-2">
             <button

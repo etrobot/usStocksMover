@@ -116,13 +116,18 @@ class User(SQLModel, table=True):
     )
 
 
-class CryptoSymbol(SQLModel, table=True):
-    """加密货币交易对基本信息"""
+class StockSymbol(SQLModel, table=True):
+    """美股股票基本信息"""
 
-    __tablename__ = "crypto_symbol"
+    __tablename__ = "stock_symbol"
 
-    symbol: str = Field(primary_key=True, description="交易对，例如 BTCUSDT")
-    name: str = Field(description="名称，例如 BTC/USDT")
+    symbol: str = Field(primary_key=True, description="股票代码，例如 AAPL")
+    name: str = Field(description="公司名称")
+    sector: str = Field(description="行业板块")
+    industry: str = Field(description="行业细分")
+    market_cap: float = Field(default=0, description="市值")
+    exchange: str = Field(default="NASDAQ", description="交易所")
+    currency: str = Field(default="USD", description="货币")
     created_at: dt_datetime = Field(
         default_factory=dt_datetime.now, description="创建时间"
     )
@@ -137,14 +142,13 @@ class DailyMarketData(SQLModel, table=True):
     __tablename__ = "daily_market_data"
 
     id: Optional[int] = Field(default=None, primary_key=True)
-    symbol: str = Field(foreign_key="crypto_symbol.symbol", description="交易对")
+    symbol: str = Field(foreign_key="stock_symbol.symbol", description="股票代码")
     date: dt_date = Field(description="日期")
     open_price: float = Field(description="开盘价")
     high_price: float = Field(description="最高价")
     low_price: float = Field(description="最低价")
     close_price: float = Field(description="收盘价")
     volume: float = Field(description="成交量")
-    amount: Optional[float] = Field(description="成交额")
     change_pct: float = Field(description="涨跌百分比")
 
 
@@ -154,10 +158,18 @@ import os
 
 BASE_DIR = Path(__file__).parent
 DATABASE_PATH = os.getenv(
-    "DATABASE_PATH", str(BASE_DIR / "data_management" / "crypto_data.db")
+    "DATABASE_PATH", str(BASE_DIR / "data_management" / "us_stocks_data.db")
 )
 # 确保数据库目录存在
-Path(DATABASE_PATH).parent.mkdir(parents=True, exist_ok=True)
+parent_dir = Path(DATABASE_PATH).parent
+if not parent_dir.exists():
+    try:
+        parent_dir.mkdir(parents=True, exist_ok=True)
+    except PermissionError:
+        # 如果无法在默认位置创建目录，使用临时目录
+        import tempfile
+        DATABASE_PATH = str(Path(tempfile.gettempdir()) / "us_stocks_data.db")
+        print(f"Warning: Using temporary database path: {DATABASE_PATH}")
 DATABASE_URL = f"sqlite:///{DATABASE_PATH}"
 engine = create_engine(DATABASE_URL, echo=True)
 

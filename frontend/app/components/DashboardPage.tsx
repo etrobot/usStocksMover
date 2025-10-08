@@ -90,7 +90,7 @@ export function DashboardPage() {
   return (
     <div className={`${isMobile ? 'p-2 pb-20' : 'p-6 pb-20'} space-y-4`}>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Crypto Analysis Dashboard</h1>
+        <h1 className="text-2xl font-bold">US Stocks Market Mover Analysis</h1>
         <ThemeToggle />
       </div>
 
@@ -107,7 +107,7 @@ export function DashboardPage() {
       )}
 
       {isTaskRunning && currentTask && (
-        <TaskProgressCard task={currentTask} title="分析任务进度" />
+        <TaskProgressCard task={currentTask} title="美股分析任务进度" />
       )}
 
       <SchedulerStatus />

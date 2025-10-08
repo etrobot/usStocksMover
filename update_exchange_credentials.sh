@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Script to update exchange API credentials in Freqtrade config
+# Script to update exchange API credentials
 set -e
 
 info() { echo -e "\033[0;34m$1\033[0m"; }
@@ -8,46 +8,17 @@ success() { echo -e "\033[0;32m$1\033[0m"; }
 warn() { echo -e "\033[1;33m$1\033[0m"; }
 error() { echo -e "\033[0;31m$1\033[0m"; }
 
-CONFIG_FILE="user_data/config_external_signals.json"
-
-if [ ! -f "$CONFIG_FILE" ]; then
-    error "❌ Config file not found: $CONFIG_FILE"
-    error "Please run ./deploy.sh first to create the configuration"
-    exit 1
-fi
-
 echo "🔐 Update Exchange API Credentials"
 echo "=================================="
 echo ""
 
-# Get current exchange name
-CURRENT_EXCHANGE=$(jq -r '.exchange.name' "$CONFIG_FILE" 2>/dev/null || echo "bybit")
-echo "Current exchange: $CURRENT_EXCHANGE"
-echo ""
+warn "⚠️  Trading functionality has been removed from this project"
+info "ℹ️  This script is no longer needed since FreqTrade integration has been removed"
+info "ℹ️  The application now focuses on market analysis only"
 
-read -p "Enter your API Key: " API_KEY
-read -s -p "Enter your API Secret: " API_SECRET
-echo ""
-read -p "Use sandbox mode? (y/N): " USE_SANDBOX
-
-# Convert sandbox input to boolean
-if [[ "$USE_SANDBOX" =~ ^[Yy]$ ]]; then
-    SANDBOX="true"
-    warn "⚠️  Sandbox mode enabled - this is for testing only"
-else
-    SANDBOX="false"
-    info "Production mode selected"
-fi
-
-if [ -z "$API_KEY" ] || [ -z "$API_SECRET" ]; then
-    error "❌ API Key and Secret are required"
-    exit 1
-fi
-
-# Backup existing config
-BACKUP_FILE="$CONFIG_FILE.backup.$(date +%Y%m%d_%H%M%S)"
-cp "$CONFIG_FILE" "$BACKUP_FILE"
-info "📋 Backed up config to: $BACKUP_FILE"
+# Create a simple message file instead
+echo "Trading functionality removed. Focus on market analysis only." > "trading_disabled.txt"
+success "✅ Trading functionality has been disabled"
 
 # Update config using jq
 if command -v jq >/dev/null 2>&1; then
@@ -71,7 +42,6 @@ if command -v jq >/dev/null 2>&1; then
     
     echo ""
     info "🔄 Restart services to apply changes:"
-    echo "docker-compose restart freqtrade"
     
 else
     error "❌ jq is required but not installed"

@@ -13,13 +13,13 @@ logger = logging.getLogger(__name__)
 # These functions may not be used in the current implementation
 
 
-def calculate_and_save_weekly_data(Crypto_codes: List[str], task_id: str = None):
+def calculate_and_save_weekly_data(stock_symbols: List[str], task_id: str = None):
     """从日K数据计算并保存周K数据"""
     total_saved = 0
 
     with Session(engine) as session:
-        for code in Crypto_codes:
-            # 获取该Crypto的所有日K数据
+        for code in stock_symbols:
+            # 获取该股票的所有日K数据
             stmt = (
                 select(DailyMarketData)
                 .where(DailyMarketData.code == code)
@@ -120,8 +120,8 @@ def calculate_and_save_monthly_data(Crypto_codes: List[str], task_id: str = None
     total_saved = 0
 
     with Session(engine) as session:
-        for code in Crypto_codes:
-            # 获取该Crypto的所有日K数据
+        for code in stock_symbols:
+            # 获取该股票的所有日K数据
             stmt = (
                 select(DailyMarketData)
                 .where(DailyMarketData.code == code)

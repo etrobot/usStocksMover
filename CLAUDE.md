@@ -4,13 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a full-stack cryptocurrency trading analysis platform that integrates technical analysis, AI-powered news evaluation, and automated trading through FreqTrade. The platform features a modern React frontend with a FastAPI backend, all containerized with Docker for easy deployment.
+This is a full-stack US stocks market analysis platform that integrates technical analysis and AI-powered news evaluation. The platform features a modern React frontend with a FastAPI backend, all containerized with Docker for easy deployment.
 
 ### Tech Stack
 
 - **Frontend**: React with TypeScript, Vite, Tailwind CSS, Radix UI components, D3.js for charts
 - **Backend**: FastAPI (Python), SQLite with SQLModel ORM, APScheduler for task scheduling
-- **Trading**: FreqTrade integration for automated trading
 - **AI Integration**: OpenAI API for news evaluation and market analysis
 - **Deployment**: Docker and Docker Compose with Traefik reverse proxy
 
@@ -26,7 +25,7 @@ This is a full-stack cryptocurrency trading analysis platform that integrates te
 │   └── static/                # Static assets
 ├── frontend/                   # React frontend
 │   └── app/                   # Main application code
-├── user_data/                  # FreqTrade configuration
+├── data/                       # Data storage
 ├── data/                      # Persistent data storage
 └── scripts/                   # Utility scripts
 ```
@@ -51,8 +50,8 @@ pnpm run build
 ```
 
 ### Development Workflow
-- **Frontend**: `pnpm run dev:frontend` - Run Vite development server on port 14245
-- **Backend**: `pnpm run dev:backend` - Run FastAPI/Uvicorn with auto-reload on port 14250
+- **Frontend**: `pnpm run dev:frontend` - Run Vite development server on port 6250
+- **Backend**: `pnpm run dev:backend` - Run FastAPI/Uvicorn with auto-reload on port 6245
 - **Both**: `pnpm run dev` - Run both frontend and backend concurrently using concurrently
 
 ### Testing

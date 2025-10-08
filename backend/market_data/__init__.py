@@ -3,6 +3,7 @@
 from .data_fetcher import (
     fetch_symbols,
     fetch_history,
+    fetch_top_symbols_by_market_cap,
     fetch_top_symbols_by_turnover,
 )
 from .kline_processor import (
@@ -16,6 +17,7 @@ from .kline_processor import (
 __all__ = [
     "fetch_symbols",
     "fetch_history",
+    "fetch_top_symbols_by_market_cap",
     "fetch_top_symbols_by_turnover",
     "calculate_and_save_weekly_data",
     "calculate_and_save_monthly_data",

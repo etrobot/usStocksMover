@@ -16,6 +16,7 @@ dependencies = [
     "python-dotenv",
     "openai",
     "apscheduler",
+    "akshare>=1.17.63",
 ]
 [tool.uv]
 dev-dependencies = [

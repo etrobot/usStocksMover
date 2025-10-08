@@ -20,17 +20,18 @@ def create_test_task():
     
     # 创建任务对象
     task = Task(
-        id=task_id,
+        task_id=task_id,
         status=TaskStatus.PENDING,
         progress=0.0,
         message="正在准备分析任务",
         created_at=datetime.now().isoformat(),
+        top_n=10,
         version=1
     )
     
     # 将任务存储在全局字典中（模拟数据库）
-    from utils import _tasks_store
-    _tasks_store[task_id] = task
+    from utils import TASKS
+    TASKS[task_id] = task
     
     return task_id
 

@@ -16,28 +16,17 @@ generate_secure_key() {
     openssl rand -base64 $length | tr -d "=+/" | cut -c1-$length
 }
 
-# Function to generate API credentials
-generate_api_credentials() {
-    info "🔐 Generating secure API credentials..."
+# Function to generate secure keys
+generate_secure_keys() {
+    info "🔐 Generating secure keys..."
     
-    # Generate secure credentials
-    FREQTRADE_USERNAME="admin_$(generate_secure_key 8)"
-    FREQTRADE_PASSWORD=$(generate_secure_key 24)
     JWT_SECRET=$(generate_secure_key 64)
     WS_TOKEN=$(generate_secure_key 32)
     
-    # Generate exchange API keys placeholders (only needed for live trading)
-    BYBIT_API_KEY="DEMO_API_KEY_FOR_DRY_RUN"
-    BYBIT_SECRET="DEMO_SECRET_FOR_DRY_RUN"
-    
-    success "✅ Generated secure credentials"
-    info "ℹ️  Dry-run mode enabled - using demo API keys (safe for testing)"
-    warn "⚠️  For live trading, update Bybit API credentials using: ./update_exchange_credentials.sh"
+    success "✅ Generated secure keys"
     
     echo ""
-    info "🔐 Generated Freqtrade Credentials:"
-    echo "  Username: ${FREQTRADE_USERNAME}"
-    echo "  Password: ${FREQTRADE_PASSWORD}"
+    info "🔐 Generated Security Keys:"
     echo "  JWT Secret: ${JWT_SECRET}"
     echo "  WebSocket Token: ${WS_TOKEN}"
 }
@@ -48,21 +37,16 @@ DEPLOY_MODE=${1:-"all"}
 case "$DEPLOY_MODE" in
   "all")
     COMPOSE_FILE="docker-compose.yml"
-    info "🚀 Starting full deployment (crypto-trader + freqtrade)..."
+    info "🚀 Starting full deployment (stocks-analyzer)..."
     ;;
   "app")
     COMPOSE_FILE="docker-compose.app.yml"
-    info "🚀 Starting crypto-trader only deployment..."
-    ;;
-  "freqtrade")
-    COMPOSE_FILE="docker-compose.freqtrade.yml"
-    info "🚀 Starting freqtrade only deployment..."
+    info "🚀 Starting stocks-analyzer only deployment..."
     ;;
   *)
     error "❌ Invalid deployment mode. Usage:"
-    echo "  ./deploy.sh all         # Deploy both services (default)"
-    echo "  ./deploy.sh app         # Deploy crypto-trader only"
-    echo "  ./deploy.sh freqtrade   # Deploy freqtrade only"
+    echo "  ./deploy.sh all         # Deploy stocks-analyzer (default)"
+    echo "  ./deploy.sh app         # Deploy stocks-analyzer only"
     exit 1
     ;;
 esac
@@ -70,22 +54,6 @@ esac
 # Create necessary directories
 info "📁 Creating directories..."
 mkdir -p data
-
-# Ensure Freqtrade user_data directory and config exist
-mkdir -p user_data user_data/strategies
-# Check required files exist
-if [ ! -f "user_data/strategies/ExternalSignalStrategy.py" ]; then
-  error "❌ Missing strategy file: user_data/strategies/ExternalSignalStrategy.py"
-  error "❌ Please create your trading strategy before deployment"
-  exit 1
-fi
-
-# Check if config file exists first
-if [ ! -f "user_data/config_external_signals.json" ]; then
-  error "❌ Missing config file: user_data/config_external_signals.json"
-  error "❌ Please create your Freqtrade configuration before deployment"
-  exit 1
-fi
 
 # Check if .env file already exists first
 if [ -f ".env" ]; then
@@ -164,7 +132,7 @@ if [ -f "user_data/config_external_signals.json" ] && [ -n "$FREQTRADE_USERNAME"
             .api_server.password = $password | 
             .api_server.jwt_secret_key = $jwt_secret | 
             .api_server.ws_token = [$ws_token] |
-            .api_server.CORS_origins = ["http://localhost:3000", "http://localhost:14250", "https://btc.subx.fun", "https://ftui.subx.fun"]' \
+            .api_server.CORS_origins = ["http://localhost:3000", "http://localhost:6245", "https://btc.subx.fun", "https://ftui.subx.fun"]' \
            user_data/config_external_signals.json > user_data/config_temp.json && \
         mv user_data/config_temp.json user_data/config_external_signals.json
         success "✅ Updated Freqtrade config with credentials"
@@ -211,7 +179,7 @@ if [ "$SKIP_ENV_CREATION" != "true" ]; then
                 .api_server.password = $password | 
                 .api_server.jwt_secret_key = $jwt_secret | 
                 .api_server.ws_token = [$ws_token] |
-                .api_server.CORS_origins = ["http://localhost:3000", "http://localhost:14250", "https://btc.subx.fun", "https://ftui.subx.fun"]' \
+                .api_server.CORS_origins = ["http://localhost:3000", "http://localhost:6245", "https://btc.subx.fun", "https://ftui.subx.fun"]' \
                user_data/config_external_signals.json > user_data/config_temp.json && \
             mv user_data/config_temp.json user_data/config_external_signals.json
             success "✅ Updated Freqtrade config with manually entered credentials"
@@ -330,8 +298,8 @@ fi
 
 # Backup existing database if it exists
 backup_database() {
-  local db_path="./data/crypto_data.db"
-  local backup_path="./data/crypto_data.db.backup"
+  local db_path="./data/ussec_data.db"
+  local backup_path="./data/ussec_data.db.backup"
   
   if [ -f "$db_path" ]; then
     info "💾 Backing up existing database..."
@@ -357,15 +325,15 @@ restore_database() {
       info "🔄 Checking if database restore is needed..."
       
       # Check if current database exists and is valid
-      if [ ! -f "./data/crypto_data.db" ]; then
+      if [ ! -f "./data/ussec_data.db" ]; then
         warn "⚠️  Database not found after deployment, restoring from backup..."
-        cp "$backup_path" "./data/crypto_data.db"
+        cp "$backup_path" "./data/ussec_data.db"
         success "✅ Database restored from backup"
       else
         # Check if database is accessible (basic validation)
-        if ! docker exec crypto-trader sqlite3 /app/data/crypto_data.db ".tables" >/dev/null 2>&1; then
+        if ! docker exec crypto-trader sqlite3 /app/data/ussec_data.db ".tables" >/dev/null 2>&1; then
           warn "⚠️  Database appears corrupted, restoring from backup..."
-          cp "$backup_path" "./data/crypto_data.db"
+          cp "$backup_path" "./data/ussec_data.db"
           success "✅ Database restored from backup due to corruption"
         else
           success "✅ Database is healthy, backup not needed"
@@ -436,7 +404,7 @@ restore_database
 # Optional: quick health check via curl if available
 if command_exists curl; then
   info "🔍 Verifying root path returns index.html..."
-  if curl -sSf "http://localhost:14250/" | grep -qi "<div id=\"root\">"; then
+  if curl -sSf "http://localhost:6245/" | grep -qi "<div id=\"root\">"; then
     success "✅ Root path served frontend index.html"
   else
     warn "⚠️  Root path content did not match expected HTML"
@@ -446,8 +414,8 @@ fi
 success "🎉 Deployment completed!"
 echo ""
 info "📊 Application URLs:"
-echo "  - Main Dashboard: http://localhost:14250"
-echo "  - API Documentation: http://localhost:14250/docs"
+echo "  - Main Dashboard: http://localhost:6245"
+echo "  - API Documentation: http://localhost:6245/docs"
 echo "  - Freqtrade API: http://localhost:6677"
 echo ""
 info "🌐 Production URLs:"
@@ -468,7 +436,7 @@ echo "  4. Save the credentials above in a secure location"
 echo "  5. Never commit .env file to version control"
 echo ""
 info "📁 Data persistence:"
-echo "  - Database: ./data/crypto_data.db"
+echo "  - Database: ./data/ussec_data.db"
 echo "  - Freqtrade config: ./user_data/config_external_signals.json"
 echo "  - Environment vars: ./.env"
 echo ""

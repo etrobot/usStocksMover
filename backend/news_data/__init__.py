@@ -1,3 +1,3 @@
-from .news_fetcher import fetch_crypto_news, NewsItem
+from .news_fetcher import fetch_stocks_news, NewsItem
 
-__all__ = ["fetch_crypto_news", "NewsItem"]
+__all__ = ["fetch_stocks_news", "NewsItem"]

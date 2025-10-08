@@ -1,10 +1,10 @@
 {
-  "name": "my-fullstack-app",
+  "name": "us-stocks-market-mover",
   "private": true,
   "scripts": {
     "dev": "concurrently \"pnpm run dev:backend\" \"pnpm run dev:frontend\"",
-    "dev:frontend": "cd frontend && pnpm dev --host 0.0.0.0 --port 14245",
-    "dev:backend": "cd backend && uv run uvicorn main:app --host 0.0.0.0 --port 14250 --reload",
+    "dev:frontend": "cd frontend && pnpm dev --host 0.0.0.0 --port 6250",
+    "dev:backend": "cd backend && uv run uvicorn main:app --host 0.0.0.0 --port 6245 --reload",
     "build": "pnpm run build:frontend && pnpm run build:backend",
     "build:frontend": "cd frontend && pnpm build",
     "build:backend": "cd backend && echo \"Backend build step not yet implemented\"",

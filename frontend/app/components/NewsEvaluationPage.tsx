@@ -162,7 +162,7 @@ export function NewsEvaluationPage() {
             </div>
             
             <div className="text-sm text-muted-foreground">
-              当前配置: Top {topN} 币种，每个币种 {newsPerSymbol} 条新闻
+              当前配置: Top {topN} 股票，每只股票 {newsPerSymbol} 条新闻
             </div>
           </div>
 
@@ -235,7 +235,7 @@ export function NewsEvaluationPage() {
                   </div>
                   {latestResults.result.sunburst_data && latestResults.result.sunburst_data.children && (
                     <div className="mt-4 text-center text-sm text-muted-foreground">
-                      <p>旭日图展示了各评估维度下币种的得分分布</p>
+                      <p>旭日图展示了各评估维度下股票的得分分布</p>
                       <div className="flex justify-center flex-wrap gap-3 mt-2 text-xs">
                         {latestResults.result.sunburst_data.children.map((dimension, index) => {
                           const colors = ['bg-blue-500', 'bg-green-500', 'bg-yellow-500', 'bg-purple-500', 'bg-red-500', 'bg-cyan-500', 'bg-lime-500', 'bg-orange-500', 'bg-pink-500', 'bg-gray-500'];
@@ -314,7 +314,7 @@ export function NewsEvaluationPage() {
             
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium">成交额Top币种数量</label>
+                <label className="text-sm font-medium">成交额Top股票数量</label>
                 <select 
                   value={topN} 
                   onChange={(e) => setTopN(Number(e.target.value))}
@@ -326,7 +326,7 @@ export function NewsEvaluationPage() {
                 </select>
               </div>
               <div>
-                <label className="text-sm font-medium">每个币种新闻数量</label>
+                <label className="text-sm font-medium">每只股票新闻数量</label>
                 <select 
                   value={newsPerSymbol} 
                   onChange={(e) => setNewsPerSymbol(Number(e.target.value))}

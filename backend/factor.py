@@ -15,7 +15,7 @@ def compute_factors(
     task_id: Optional[str] = None,
     selected_factors: Optional[List[str]] = None,
 ) -> pd.DataFrame:
-    """Compute comprehensive factors for crypto analysis via pluggable factor modules
+    """Compute comprehensive factors for stocks analysis via pluggable factor modules
     
     Excludes factors without values from final calculation to ensure data quality.
     """

@@ -10,23 +10,23 @@ export default defineConfig({
     },
   },
   server: {
-    port: 14245,
+    port: 6250,
     hmr: {
-      port: 14245,
+      port: 6250,
     },
     proxy: {
       // Proxy API requests to the FastAPI backend during development
       '/api': {
-        target: 'http://localhost:14250',
+        target: 'http://localhost:6245',
         changeOrigin: true,
       },
       '/task': {
-        target: 'http://localhost:14250',
+        target: 'http://localhost:6245',
         changeOrigin: true,
       },
       // Additional endpoints served by backend (optional)
       '/docs': {
-        target: 'http://localhost:14250',
+        target: 'http://localhost:6245',
         changeOrigin: true,
       }
     }

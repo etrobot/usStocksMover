@@ -16,9 +16,9 @@ from utils import (
     set_last_completed_task,
 )
 from market_data import fetch_top_symbols_by_turnover
-from news_data import fetch_crypto_news, NewsItem
+from news_data import fetch_stocks_news, NewsItem
 from llm_utils import evaluate_content_with_llm
-from config.evaluation_criteria import CRYPTO_EVALUATION_CRITERIA, CATEGORY
+from config.evaluation_criteria import STOCKS_EVALUATION_CRITERIA, CATEGORY
 
 logger = logging.getLogger(__name__)
 
@@ -31,12 +31,12 @@ def run_news_evaluation_task(
     stop_event: Optional[threading.Event] = None,
 ):
     """
-    运行新闻评估任务：获取最新一天成交额top10的加密货币资讯并评估
+    运行新闻评估任务：获取最新一天成交额top10的股票资讯并评估
 
     Args:
         task_id: 任务ID
-        top_n: 获取前N个成交额最高的币种
-        news_per_symbol: 每个币种获取的新闻数量
+        top_n: 获取前N个成交额最高的股票
+        news_per_symbol: 每只股票获取的新闻数量
         openai_model: 使用的OpenAI模型
         stop_event: 停止事件
     """
@@ -66,13 +66,13 @@ def run_news_evaluation_task(
         update_task_progress(task_id, 0.0, "开始新闻评估任务")
 
         # Step 1: 获取成交额Top交易对
-        update_task_progress(task_id, 0.1, f"获取成交额Top {top_n} 交易对")
+        update_task_progress(task_id, 0.1, f"获取成交额Top {top_n} 股票")
         if check_cancel():
             return
 
         top_symbols_df = fetch_top_symbols_by_turnover(top_n)
         if top_symbols_df.empty:
-            raise Exception("Failed to fetch top symbols by turnover from Bybit.")
+            raise Exception("Failed to fetch top stocks by turnover.")
 
         symbols_to_process = top_symbols_df["symbol"].tolist()
         logger.info(
@@ -81,12 +81,12 @@ def run_news_evaluation_task(
 
         # Step 2: 获取新闻数据
         update_task_progress(
-            task_id, 0.2, f"获取 {len(symbols_to_process)} 个币种的新闻数据"
+            task_id, 0.2, f"获取 {len(symbols_to_process)} 只股票的新闻数据"
         )
         if check_cancel():
             return
 
-        news_by_symbol = fetch_crypto_news(symbols_to_process, limit=news_per_symbol)
+        news_by_symbol = fetch_stocks_news(symbols_to_process, limit=news_per_symbol)
 
         # 统计获取到的新闻数量
         total_news = sum(len(news_list) for news_list in news_by_symbol.values())
@@ -100,7 +100,7 @@ def run_news_evaluation_task(
         evaluation_results = []
 
         # 使用统一的评估标准
-        criteria_dict = CRYPTO_EVALUATION_CRITERIA
+        criteria_dict = STOCKS_EVALUATION_CRITERIA
 
         for i, (symbol, news_list) in enumerate(news_by_symbol.items()):
             if check_cancel():

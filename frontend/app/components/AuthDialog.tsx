@@ -22,8 +22,8 @@ export function AuthDialog({
   open, 
   onOpenChange, 
   onSuccess,
-  title = "用户身份验证",
-  description = "请输入用户名和邮箱以继续操作（弱校验模式）"
+  title = "美股分析权限验证",
+  description = "启动美股数据分析需要管理员权限，请输入用户名和邮箱"
 }: AuthDialogProps) {
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')

@@ -6,21 +6,15 @@ interface SymbolLinkProps {
   className?: string
 }
 
-function getBybitUrl(symbol: string) {
-  // Assuming the symbol is in the format BASEQUOTE, e.g., BTCUSDT
-  const quote = "USDT";
-  if (symbol.endsWith(quote)) {
-    const base = symbol.substring(0, symbol.length - quote.length);
-    return `https://www.bybit.com/trade/spot/${base}/${quote}`;
-  }
-  // Fallback for symbols that don't end with USDT
-  return `https://www.bybit.com/trade/spot/${symbol}`;
+function getStockUrl(symbol: string) {
+  // 雅虎财经股票链接
+  return `https://finance.yahoo.com/quote/${symbol}`;
 }
 
 export function SymbolLink({ symbol, name, className = '' }: SymbolLinkProps) {
   return (
     <a
-      href={getBybitUrl(symbol)}
+      href={getStockUrl(symbol)}
       target="_blank"
       rel="noopener noreferrer"
       className={`text-primary hover:underline ${className} dark:text-blue-400`}

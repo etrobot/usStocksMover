@@ -240,7 +240,7 @@ export function SchedulerPage() {
             <SchedulerTaskCard
               icon={<TrendingUp className="h-4 w-4" />}
               title="分析任务"
-              description="每日加密货币分析任务"
+              description="每日美股分析任务"
               task={schedulerStatus?.current_analysis_task ?? null}
             />
 
@@ -319,7 +319,7 @@ export function SchedulerPage() {
                     </div>
                   </div>
                   
-                  {/* 显示选中的时间周期和交易币种 */}
+                  {/* 显示选中的时间周期和交易股票 */}
                   {timeframeAnalysis.selected_timeframes && (
                     <div className="space-y-2">
                       <div>
@@ -333,7 +333,7 @@ export function SchedulerPage() {
                       
                       {timeframeAnalysis.trading_symbols && (
                         <div>
-                          <span className="text-muted-foreground">交易币种: </span>
+                          <span className="text-muted-foreground">交易股票: </span>
                           <div className="flex gap-1 mt-1 flex-wrap">
                             {timeframeAnalysis.trading_symbols.map((symbol) => (
                               <Badge key={symbol} variant="secondary">{symbol}</Badge>
@@ -372,7 +372,7 @@ export function SchedulerPage() {
                             <div className="font-medium">{stats.max_consecutive}</div>
                           </div>
                           <div>
-                            <span className="text-muted-foreground">分析币种:</span>
+                            <span className="text-muted-foreground">分析股票:</span>
                             <div className="font-medium">{stats.symbols_count}</div>
                           </div>
                           <div>
@@ -383,7 +383,7 @@ export function SchedulerPage() {
                         
                         {stats.symbols_analyzed.length > 0 && (
                           <div className="space-y-2">
-                            <p className="text-sm text-muted-foreground">币种详情:</p>
+                            <p className="text-sm text-muted-foreground">股票详情:</p>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                               {stats.symbols_analyzed.slice(0, 6).map((symbol) => (
                                 <div key={symbol.symbol} className="text-xs bg-muted rounded p-2">
@@ -395,7 +395,7 @@ export function SchedulerPage() {
                               ))}
                               {stats.symbols_analyzed.length > 6 && (
                                 <div className="text-xs text-muted-foreground p-2">
-                                  还有 {stats.symbols_analyzed.length - 6} 个币种...
+                                  还有 {stats.symbols_analyzed.length - 6} 只股票...
                                 </div>
                               )}
                             </div>

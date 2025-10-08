@@ -43,11 +43,6 @@ from api import (
     stop_scheduled_tasks,
     set_scheduler_enabled,
     get_timeframe_analysis,
-    get_freqtrade_credentials,
-    test_freqtrade_connection,
-    get_freqtrade_health,
-    refresh_freqtrade_token,
-    get_open_trades,
     run_scheduler_now,
 )
 from utils import get_task, TASK_VERSIONS
@@ -60,7 +55,7 @@ logger = logging.getLogger(__name__)
 # Suppress warnings
 warnings.filterwarnings("ignore")
 
-app = FastAPI(title="Crypto Analysis")
+app = FastAPI(title="US Stocks Market Mover Analysis")
 
 # Initialize database
 create_db_and_tables()
@@ -96,9 +91,9 @@ atexit.register(stop_scheduler)
 
 # CORS configuration
 origins = [
-    "http://localhost:14245",
+    "http://localhost:6250",
     "https://btc.subx.fun",
-    "http://127.0.0.1:14245",
+    "http://127.0.0.1:6250",
 ]
 
 # Allow all origins in development
@@ -157,7 +152,7 @@ async def root_index():
         index_path = os.path.join(static_dir, "index.html")
         if os.path.isfile(index_path):
             return FileResponse(index_path)
-    return {"message": "Crypto Analysis API", "docs": "/docs"}
+    return {"message": "US Stocks Market Mover Analysis API", "docs": "/docs"}
 
 
 @app.post("/run", response_model=RunResponse)
@@ -306,35 +301,6 @@ def login(request: AuthRequest) -> AuthResponse:
     return login_user(request)
 
 
-# FreqTrade API routes
-@app.get("/api/freqtrade/credentials")
-def get_freqtrade_credentials_route():
-    """Get Freqtrade API credentials configuration"""
-    return get_freqtrade_credentials()
-
-
-@app.get("/api/freqtrade/test")
-def test_freqtrade_connection_route():
-    """Test Freqtrade API connection and credentials"""
-    return test_freqtrade_connection()
-
-
-@app.get("/api/freqtrade/health")
-def get_freqtrade_health_route():
-    """Check Freqtrade API health status"""
-    return get_freqtrade_health()
-
-
-@app.get("/api/freqtrade/open-trades")
-def get_freqtrade_open_trades_route():
-    """Proxy: List open trades from Freqtrade"""
-    return get_open_trades()
-
-
-@app.post("/api/freqtrade/refresh-token")
-def refresh_freqtrade_token_route():
-    """Force refresh Freqtrade API token"""
-    return refresh_freqtrade_token()
 
 
 @app.get("/api/scheduler/status")
@@ -426,7 +392,7 @@ async def serve_frontend(full_path: str):
 
     # If static directory doesn't exist, return API info
     if not os.path.exists(static_dir):
-        return {"message": "Crypto Analysis API", "docs": "/docs"}
+        return {"message": "US Stocks Market Mover Analysis API", "docs": "/docs"}
 
     # Handle root path - serve index.html
     if full_path == "":
@@ -434,7 +400,7 @@ async def serve_frontend(full_path: str):
         if os.path.isfile(index_path):
             return FileResponse(index_path)
         # Fallback to API info if frontend not built
-        return {"message": "Crypto Analysis API", "docs": "/docs"}
+        return {"message": "US Stocks Market Mover Analysis API", "docs": "/docs"}
 
     # Try to serve the requested file
     file_path = os.path.join(static_dir, full_path)

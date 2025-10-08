@@ -1,6 +1,6 @@
 import { TaskResult, RunResponse, FactorListResponse, NewsTaskResult } from '../types'
 
-export const API_BASE_URL: string = process.env.NODE_ENV === 'production' ? '' : 'http://localhost:14250'
+export const API_BASE_URL: string = process.env.NODE_ENV === 'production' ? '' : 'http://localhost:6245'
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {

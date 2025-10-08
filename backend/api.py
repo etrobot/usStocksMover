@@ -17,16 +17,15 @@ from models import (
 from sqlmodel import select
 from utils import get_task, get_all_tasks, get_last_completed_task, TASK_STOP_EVENTS
 from data_management.services import create_analysis_task, create_news_evaluation_task
-from freqtrade_client import get_api_credentials, test_credentials, health as freqtrade_health, refresh_token, list_open_trades as ft_list_open_trades
 from scheduler import get_scheduler_status, stop_current_scheduled_task, enable_scheduled_tasks, run_daily_tasks_now
 
 
 def read_root():
-    return {"service": "crypto-analysis-backend", "status": "running"}
+    return {"service": "us-stocks-market-mover-backend", "status": "running"}
 
 
 def run_analysis(request: RunRequest) -> RunResponse:
-    """Start comprehensive crypto analysis as background task"""
+    """Start comprehensive US stocks analysis as background task"""
     # 强制限制为最多50个交易对
     top_n = min(request.top_n, 50)
     task_id = create_analysis_task(
@@ -206,10 +205,10 @@ def login_user(request: AuthRequest) -> AuthResponse:
 
 
 def run_news_evaluation(request: NewsEvaluationRequest) -> RunResponse:
-    """Start news evaluation task for top cryptocurrencies"""
+    """Start news evaluation task for top stocks"""
     # 限制参数范围
-    top_n = min(max(request.top_n, 1), 20)  # 1-20个币种
-    news_per_symbol = min(max(request.news_per_symbol, 1), 10)  # 每个币种1-10条新闻
+    top_n = min(max(request.top_n, 1), 20)  # 1-20只股票
+    news_per_symbol = min(max(request.news_per_symbol, 1), 10)  # 每只股票1-10条新闻
 
     task_id = create_news_evaluation_task(top_n, news_per_symbol, request.openai_model)
 
@@ -341,45 +340,6 @@ def get_latest_results_universal() -> TaskResult | NewsTaskResult | Message:
         )
 
 
-def get_freqtrade_credentials():
-    """Get Freqtrade API credentials configuration (without sensitive data)."""
-    return get_api_credentials()
-
-
-def test_freqtrade_connection():
-    """Test Freqtrade API connection and credentials."""
-    return test_credentials()
-
-
-def get_freqtrade_health():
-    """Check Freqtrade API health status."""
-    try:
-        is_healthy = freqtrade_health()
-        return {"healthy": is_healthy, "status": "connected" if is_healthy else "disconnected"}
-    except Exception as e:
-        return {"healthy": False, "status": "error", "error": str(e)}
-
-
-def refresh_freqtrade_token():
-    """Force refresh Freqtrade API token."""
-    try:
-        token = refresh_token()
-        return {
-            "success": bool(token),
-            "message": "Token refreshed successfully" if token else "Failed to refresh token",
-            "token_length": len(token) if token else 0
-        }
-    except Exception as e:
-        return {"success": False, "message": f"Error refreshing token: {str(e)}"}
-
-
-def get_open_trades():
-    """Return current open trades via Freqtrade API (proxied)."""
-    try:
-        trades = ft_list_open_trades()
-        return {"count": len(trades), "trades": trades}
-    except Exception as e:
-        return {"count": 0, "trades": [], "error": str(e)}
 
 
 def get_scheduler_status_api():

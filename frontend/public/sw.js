@@ -1,4 +1,4 @@
-const CACHE_NAME = 'crypto-analysis-v5'; // Force cache clear for port fix
+const CACHE_NAME = 'stocks-analysis-v5'; // Force cache clear for port fix
 const APP_SHELL_URLS = [
   '/',
   '/index.html',
@@ -48,8 +48,8 @@ self.addEventListener('fetch', (event) => {
 
   // Don't cache API requests or external resources
   if (event.request.url.includes('/api/') || 
-      event.request.url.includes('localhost:14250') ||
-      event.request.url.includes('localhost:14245')) {
+      event.request.url.includes('localhost:6245') ||
+      event.request.url.includes('localhost:6250')) {
     event.respondWith(fetch(event.request).catch(() => {
       // Return a basic response for failed API calls
       return new Response('{"error": "Network unavailable"}', {

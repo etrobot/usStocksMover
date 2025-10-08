@@ -1,15 +1,15 @@
-# 🚀 Crypto Trading Analysis Dashboard
+# 🚀 US Stocks Market Mover Analysis
 
-An intelligent crypto trading analysis platform with automated factor analysis, news evaluation, and integrated FreqTrade support.
+An intelligent US stocks market analysis platform with automated factor analysis and real-time market data.
 
 ## ✨ Features
 
-- 📊 **Comprehensive Market Analysis** - Multi-factor technical analysis
-- 🤖 **AI-Powered Insights** - LLM-driven news and market evaluation  
-- 💹 **Integrated Trading** - FreqTrade + FreqUI for automated trading
-- 🛡️ **Security First** - Auto-generated credentials and dry-run safety
+- 📊 **Comprehensive Market Analysis** - Multi-factor technical analysis for US stocks
+- 📈 **Real-time Data** - Yahoo Finance integration for accurate market data  
+- 🏢 **Sector Analysis** - Industry and sector breakdown for better insights
 - 📱 **Modern Interface** - Responsive React dashboard with real-time updates
 - 🐳 **Docker Ready** - One-command deployment
+- 📊 **Technical Indicators** - Momentum, volatility, volume, and trend analysis
 
 ## 🎯 Quick Start
 
@@ -23,7 +23,7 @@ An intelligent crypto trading analysis platform with automated factor analysis, 
 # 2. Deploy everything
 ./deploy.sh
 
-# 3. Access dashboard: http://localhost:14250
+# 3. Access dashboard: http://localhost:6245
 ```
 
 ### Option 2: Deploy and Configure Later
@@ -49,7 +49,7 @@ cp .env.example .env
 # To enable proxy:
 HTTP_PROXY=http://127.0.0.1:7890
 HTTPS_PROXY=http://127.0.0.1:7890
-NO_PROXY=freqtrade-bot,localhost,127.0.0.1
+NO_PROXY=localhost,127.0.0.1
 
 # To disable proxy (leave empty):
 HTTP_PROXY=
@@ -59,10 +59,8 @@ NO_PROXY=
 
 ### Other Environment Variables
 
-- `OPENAI_API_KEY`: Your OpenAI API key for AI-powered analysis
+- `OPENAI_API_KEY`: Your OpenAI API key for AI-powered analysis (optional)
 - `OPENAI_BASE_URL`: OpenAI API base URL (default: https://api.openai.com/v1)
-- `FREQTRADE_API_USERNAME`: Freqtrade API username (auto-configured)
-- `FREQTRADE_API_PASSWORD`: Freqtrade API password (auto-configured)
 
 📖 **See `.env.example` for all available configuration options**
 

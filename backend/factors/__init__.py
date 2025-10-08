@@ -9,7 +9,7 @@ import pandas as pd
 
 from models import Factor
 
-__all__ = ["list_factors", "compute_all_factors", "compute_selected_factors"]
+__all__ = ["list_factors", "compute_all_factors", "compute_selected_factors", "run_factor_calculations"]
 
 
 def _iter_factor_modules() -> List[str]:
@@ -66,6 +66,13 @@ def compute_all_factors(
     return result
 
 
+def run_factor_calculations(
+    history: Dict[str, pd.DataFrame], top_symbols: Optional[pd.DataFrame] = None
+) -> pd.DataFrame:
+    """Run factor calculations - alias for compute_all_factors for backward compatibility."""
+    return compute_all_factors(history, top_symbols)
+
+
 def compute_selected_factors(
     history: Dict[str, pd.DataFrame],
     top_symbols: Optional[pd.DataFrame] = None,
@@ -99,3 +106,10 @@ def compute_selected_factors(
         result = result.merge(df, on="symbol", how="outer")
 
     return result
+
+
+def run_factor_calculations(
+    history: Dict[str, pd.DataFrame], top_symbols: Optional[pd.DataFrame] = None
+) -> pd.DataFrame:
+    """Run factor calculations - alias for compute_all_factors for backward compatibility."""
+    return compute_all_factors(history, top_symbols)
