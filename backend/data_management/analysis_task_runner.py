@@ -22,10 +22,11 @@ def run_analysis_task(
     stop_event: Optional[threading.Event] = None,
 ):
     """运行股票分析任务"""
-    logger.info(f"Starting stock analysis task {task_id} for top {top_n} stocks")
+    logger.info(f"🚀 启动股票分析任务: {task_id}")
+    logger.info(f"📋 任务参数: top_n={top_n}, selected_factors={selected_factors}, collect_latest_data={collect_latest_data}")
     
     if stop_event and stop_event.is_set():
-        logger.info(f"Task {task_id} stopped before starting")
+        logger.info(f"⏹️ 任务 {task_id} 在启动前就被停止")
         return
     
     try:
@@ -153,6 +154,7 @@ def run_analysis_task(
         from data_management.services import clear_analysis_cache
         clear_analysis_cache()
         
+        logger.info(f"📊 构造分析结果对象...")
         result = {
             "data": result_data,
             "count": len(result_data),
@@ -163,23 +165,72 @@ def run_analysis_task(
                 "time_range": f"{start_date} to {end_date}",
             },
         }
+        logger.info(f"📊 结果对象构造完成: data长度={len(result_data)}, count={result['count']}")
+        
+        # 8. 保存结果到 ranking.json 文件
+        logger.info(f"开始保存分析结果到 ranking.json 文件...")
+        logger.info(f"结果数据长度: {len(result_data)}")
+        logger.info(f"任务ID: {task_id}")
+        
+        import json
+        import os
+        ranking_data = {
+            "task_id": task_id,
+            "completed_at": datetime.now().isoformat(),
+            "count": len(result_data),
+            "data": result_data
+        }
+        
+        logger.info(f"构造的排名数据: task_id={ranking_data['task_id']}, count={ranking_data['count']}")
+        
+        ranking_file_path = os.path.join("data_management", "ranking.json")
+        absolute_path = os.path.abspath(ranking_file_path)
+        logger.info(f"目标文件路径: {absolute_path}")
+        
+        try:
+            # 确保目录存在
+            os.makedirs(os.path.dirname(absolute_path), exist_ok=True)
+            logger.info(f"目录已创建或存在: {os.path.dirname(absolute_path)}")
+            
+            with open(absolute_path, 'w', encoding='utf-8') as f:
+                json.dump(ranking_data, f, ensure_ascii=False, indent=2)
+            
+            logger.info(f"✅ 成功保存排名数据到文件: {absolute_path}")
+            
+            # 验证文件是否真的被写入
+            if os.path.exists(absolute_path):
+                file_size = os.path.getsize(absolute_path)
+                logger.info(f"✅ 文件验证成功: 大小={file_size} 字节")
+            else:
+                logger.error(f"❌ 文件未找到: {absolute_path}")
+                
+        except Exception as save_error:
+            logger.error(f"❌ 保存排名数据失败: {save_error}")
+            import traceback
+            logger.error(f"错误详情: {traceback.format_exc()}")
         
         # 更新任务状态为完成
+        logger.info(f"🎉 分析任务完成! 任务ID: {task_id}")
         update_task_progress(task_id, 1.0, "分析完成")
         TASKS[task_id].status = TaskStatus.COMPLETED
         TASKS[task_id].result = result
+        logger.info(f"✅ 任务状态已更新为 COMPLETED，结果已保存到内存")
         
         logger.info(f"Stock analysis task {task_id} completed successfully")
         
     except Exception as e:
         error_msg = f"分析过程中发生错误: {str(e)}"
-        logger.error(f"Task {task_id} failed: {error_msg}")
+        logger.error(f"❌ 任务 {task_id} 执行失败: {error_msg}")
+        import traceback
+        logger.error(f"❌ 完整错误堆栈: {traceback.format_exc()}")
         
         # 检查是否是停止信号
         if stop_event and stop_event.is_set():
+            logger.info(f"⏹️ 任务 {task_id} 被用户取消")
             update_task_progress(task_id, 1.0, "任务已取消")
             TASKS[task_id].status = TaskStatus.CANCELLED
         else:
+            logger.error(f"💥 任务 {task_id} 设置为失败状态")
             update_task_progress(task_id, 1.0, error_msg)
             TASKS[task_id].status = TaskStatus.FAILED
         

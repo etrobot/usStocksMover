@@ -12,6 +12,7 @@ export function DashboardPage() {
   const [previousResults, setPreviousResults] = useState<TaskResult | null>(null)
   const [isTaskRunning, setIsTaskRunning] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [refreshTrigger, setRefreshTrigger] = useState(0)
   const isMobile = useIsMobile()
 
   const handleTaskUpdate = useCallback((task: TaskResult) => {
@@ -27,6 +28,8 @@ export function DashboardPage() {
     setCurrentTask(task)
     setPreviousResults(task)
     setIsTaskRunning(false)
+    // 触发数据刷新
+    setRefreshTrigger(prev => prev + 1)
   }, [])
 
   const handleTaskError = useCallback((errorMessage: string) => {
@@ -119,6 +122,7 @@ export function DashboardPage() {
         onStopAnalysis={handleStopAnalysis}
         currentTaskId={currentTask?.task_id}
         isTaskRunning={isTaskRunning}
+        refreshTrigger={refreshTrigger}
       />
     </div>
   )

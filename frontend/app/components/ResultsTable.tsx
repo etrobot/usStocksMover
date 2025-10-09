@@ -16,6 +16,7 @@ interface ResultsTableProps {
   onStopAnalysis?: () => void
   currentTaskId?: string
   isTaskRunning?: boolean
+  refreshTrigger?: number // 用于触发数据刷新
 }
 
 export function ResultsTable({
@@ -25,7 +26,8 @@ export function ResultsTable({
   onRunAnalysis,
   onStopAnalysis,
   currentTaskId,
-  isTaskRunning = false
+  isTaskRunning = false,
+  refreshTrigger = 0
 }: ResultsTableProps) {
   const [showFactorDialog, setShowFactorDialog] = useState(false)
   const [showAuthDialog, setShowAuthDialog] = useState(false)
@@ -49,7 +51,7 @@ export function ResultsTable({
     }
 
     fetchRankingData()
-  }, [])
+  }, [refreshTrigger]) // 当 refreshTrigger 变化时重新获取数据
 
   const handleRunClick = () => {
     if (isTaskRunning && currentTaskId) {

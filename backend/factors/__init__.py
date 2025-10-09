@@ -66,13 +66,6 @@ def compute_all_factors(
     return result
 
 
-def run_factor_calculations(
-    history: Dict[str, pd.DataFrame], top_symbols: Optional[pd.DataFrame] = None
-) -> pd.DataFrame:
-    """Run factor calculations - alias for compute_all_factors for backward compatibility."""
-    return compute_all_factors(history, top_symbols)
-
-
 def compute_selected_factors(
     history: Dict[str, pd.DataFrame],
     top_symbols: Optional[pd.DataFrame] = None,
@@ -109,7 +102,13 @@ def compute_selected_factors(
 
 
 def run_factor_calculations(
-    history: Dict[str, pd.DataFrame], top_symbols: Optional[pd.DataFrame] = None
+    history: Dict[str, pd.DataFrame], 
+    top_symbols: Optional[pd.DataFrame] = None,
+    selected_factor_ids: Optional[List[str]] = None,
+    task_id: Optional[str] = None
 ) -> pd.DataFrame:
-    """Run factor calculations - alias for compute_all_factors for backward compatibility."""
-    return compute_all_factors(history, top_symbols)
+    """Run factor calculations with support for selected factors and task tracking."""
+    if selected_factor_ids is None:
+        return compute_all_factors(history, top_symbols)
+    else:
+        return compute_selected_factors(history, top_symbols, selected_factor_ids)

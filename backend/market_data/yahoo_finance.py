@@ -187,7 +187,47 @@ def fetch_stock_history(
     logger.info(f"Fetching historical data for {symbol} from {start_date} to {end_date}")
     
     try:
-        # 尝试使用akshare作为历史数据获取的备用方案
+        # 尝试使用yfinance作为主要数据源
+        try:
+            import yfinance as yf
+            logger.info("Trying yfinance for historical data")
+            
+            ticker = yf.Ticker(symbol)
+            df_yf = ticker.history(start=start_date, end=end_date, interval=interval)
+            
+            if df_yf is not None and not df_yf.empty:
+                # 重置索引以获得日期列
+                df_yf = df_yf.reset_index()
+                
+                # 重命名列以匹配现有格式
+                df_yf = df_yf.rename(columns={
+                    'Date': 'date',
+                    'Open': 'open',
+                    'High': 'high',
+                    'Low': 'low',
+                    'Close': 'close',
+                    'Volume': 'volume'
+                })
+                
+                # 添加股票代码
+                df_yf['symbol'] = symbol
+                
+                # 计算涨跌幅
+                df_yf['change_pct'] = (df_yf['close'].pct_change() * 100).fillna(0)
+                
+                # 格式化日期
+                df_yf['date'] = pd.to_datetime(df_yf['date']).dt.date
+                
+                # 重新排列列顺序
+                df_yf = df_yf[['symbol', 'date', 'open', 'high', 'low', 'close', 'volume', 'change_pct']]
+                
+                logger.info(f"Successfully fetched {len(df_yf)} records for {symbol} using yfinance")
+                return df_yf
+                
+        except Exception as yf_error:
+            logger.warning(f"yfinance failed for {symbol}: {yf_error}")
+        
+        # 尝试使用akshare作为备用方案（已知有问题但保留尝试）
         try:
             import akshare as ak
             logger.info("Trying akshare for historical data")
@@ -195,9 +235,15 @@ def fetch_stock_history(
             start_str_ak = start_date.strftime("%Y%m%d")
             end_str_ak = end_date.strftime("%Y%m%d")
             
-            df_ak = ak.stock_us_hist(symbol=symbol, period="daily", start_date=start_str_ak, end_date=end_str_ak, adjust="")
+            # 添加更多的错误处理
+            df_ak = None
+            try:
+                df_ak = ak.stock_us_hist(symbol=symbol, period="daily", start_date=start_str_ak, end_date=end_str_ak, adjust="")
+            except (TypeError, KeyError, AttributeError) as ak_api_error:
+                logger.warning(f"akshare API internal error for {symbol}: {ak_api_error}")
+                df_ak = None
             
-            if not df_ak.empty:
+            if df_ak is not None and not df_ak.empty:
                 # 重命名列以匹配现有格式
                 df_ak = df_ak.rename(columns={
                     '日期': 'date',
