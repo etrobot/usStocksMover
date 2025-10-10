@@ -1,6 +1,67 @@
 {
-  "task_id": "a6928421-f391-42f0-b4ea-3b8e47e25269",
-  "completed_at": "2025-10-09T23:42:12.520835",
-  "count": 0,
-  "data": []
+  "task_id": "645e8401-139a-4d22-848a-45cbf07a73f2",
+  "completed_at": "2025-10-10T23:07:57.633863",
+  "count": 5,
+  "data": [
+    {
+      "symbol": "STAI",
+      "name": "ScanTech AI Systems Inc",
+      "turnover": 0,
+      "currentPrice": 66.21,
+      "changePct": 47.72,
+      "ranking": 1,
+      "factor_动量因子": -2.0909078594089934,
+      "factor_支撑因子": 0.0030000018221991403,
+      "factor_最长K线天数": 239.0,
+      "overall_score": 78.9706973808044
+    },
+    {
+      "symbol": "QNRX",
+      "name": "Quoin Pharmaceuticals Ltd ADR",
+      "turnover": 0,
+      "currentPrice": 254.13,
+      "changePct": 211.43,
+      "ranking": 2,
+      "factor_动量因子": 1.2408761283563545,
+      "factor_支撑因子": -0.052454558285799896,
+      "factor_最长K线天数": 235.0,
+      "overall_score": 78.72947385669018
+    },
+    {
+      "symbol": "SGBX",
+      "name": "Safe & Green Holdings Corp",
+      "turnover": 0,
+      "currentPrice": 59.6,
+      "changePct": 83.95,
+      "ranking": 3,
+      "factor_动量因子": -1.2285712728694569,
+      "factor_支撑因子": -0.04448889096577962,
+      "factor_最长K线天数": 225.0,
+      "overall_score": 74.57564661205492
+    },
+    {
+      "symbol": "GWH",
+      "name": "ESS Tech Inc",
+      "turnover": 0,
+      "currentPrice": 30.65,
+      "changePct": 78.2,
+      "ranking": 4,
+      "factor_动量因子": 1.099999880790739,
+      "factor_支撑因子": 0.01916666825612386,
+      "factor_最长K线天数": 220.0,
+      "overall_score": 73.70638884968228
+    },
+    {
+      "symbol": "ONMD",
+      "name": "OneMedNet Corp",
+      "turnover": 0,
+      "currentPrice": 38.6,
+      "changePct": 44.57,
+      "ranking": 5,
+      "factor_动量因子": -4.333337306980107,
+      "factor_支撑因子": 0.002571428105944679,
+      "factor_最长K线天数": 222.0,
+      "overall_score": 72.55641137370861
+    }
+  ]
 }

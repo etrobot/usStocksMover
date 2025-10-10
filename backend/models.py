@@ -123,11 +123,6 @@ class StockSymbol(SQLModel, table=True):
 
     symbol: str = Field(primary_key=True, description="股票代码，例如 AAPL")
     name: str = Field(description="公司名称")
-    sector: str = Field(description="行业板块")
-    industry: str = Field(description="行业细分")
-    market_cap: float = Field(default=0, description="市值")
-    exchange: str = Field(default="NASDAQ", description="交易所")
-    currency: str = Field(default="USD", description="货币")
     created_at: dt_datetime = Field(
         default_factory=dt_datetime.now, description="创建时间"
     )

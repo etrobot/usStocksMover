@@ -27,6 +27,20 @@ from models import (
     get_session,
 )
 from sqlmodel import select
+
+
+def convert_numpy_types(obj):
+    """Convert numpy types to Python native types for JSON serialization"""
+    if hasattr(obj, 'item'):  # numpy scalar
+        return obj.item()
+    elif isinstance(obj, dict):
+        return {k: convert_numpy_types(v) for k, v in obj.items()}
+    elif isinstance(obj, list):
+        return [convert_numpy_types(item) for item in obj]
+    else:
+        return obj
+
+
 from api import (
     read_root,
     run_analysis,
@@ -192,6 +206,11 @@ async def task_events(task_id: str):
         if task is not None:
             from models import TaskResult
 
+            # Convert numpy types to avoid serialization errors
+            converted_data = convert_numpy_types(task.result["data"]) if task.result else None
+            converted_count = convert_numpy_types(task.result["count"]) if task.result else None
+            converted_extended = convert_numpy_types(task.result.get("extended")) if task.result else None
+            
             initial = TaskResult(
                 task_id=task.task_id,
                 status=task.status,
@@ -201,9 +220,9 @@ async def task_events(task_id: str):
                 completed_at=task.completed_at,
                 top_n=task.top_n,
                 selected_factors=task.selected_factors,
-                data=task.result["data"] if task.result else None,
-                count=task.result["count"] if task.result else None,
-                extended=task.result.get("extended") if task.result else None,
+                data=converted_data,
+                count=converted_count,
+                extended=converted_extended,
                 error=task.error,
             )
             yield f"event: update\n"
@@ -222,6 +241,11 @@ async def task_events(task_id: str):
                     break
                 from models import TaskResult
 
+                # Convert numpy types to avoid serialization errors
+                converted_data = convert_numpy_types(task.result["data"]) if task.result else None
+                converted_count = convert_numpy_types(task.result["count"]) if task.result else None
+                converted_extended = convert_numpy_types(task.result.get("extended")) if task.result else None
+                
                 update = TaskResult(
                     task_id=task.task_id,
                     status=task.status,
@@ -231,9 +255,9 @@ async def task_events(task_id: str):
                     completed_at=task.completed_at,
                     top_n=task.top_n,
                     selected_factors=task.selected_factors,
-                    data=task.result["data"] if task.result else None,
-                    count=task.result["count"] if task.result else None,
-                    extended=task.result.get("extended") if task.result else None,
+                    data=converted_data,
+                    count=converted_count,
+                    extended=converted_extended,
                     error=task.error,
                 )
                 yield f"event: update\n"

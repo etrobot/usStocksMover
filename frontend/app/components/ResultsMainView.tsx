@@ -30,9 +30,13 @@ export function ResultsMainView({ data, factorMeta = [] }: ResultsMainViewProps)
       case 'name':
         return record.name || record.symbol
       case '当前价格':
-        return record.当前价格 || record.收盘 || 0
+        return record.currentPrice || record.当前价格 || record.收盘 || 0
       case '涨跌幅':
-        return record.涨跌幅 || 0
+        return record.changePct || record.涨跌幅 || 0
+      case 'currentPrice':
+        return record.currentPrice || record.当前价格 || record.收盘 || 0
+      case 'changePct':
+        return record.changePct || record.涨跌幅 || 0
       default:
         return (record as any)[key]
     }
@@ -92,7 +96,8 @@ export function ResultsMainView({ data, factorMeta = [] }: ResultsMainViewProps)
   })
 
   const knownBaseKeys = new Set<string>([
-    'symbol', 'name', '当前价格', '收盘', '涨跌幅', '综合评分'
+    'symbol', 'name', '当前价格', '收盘', '涨跌幅', '综合评分',
+    'currentPrice', 'changePct', 'turnover', 'ranking', 'overall_score'
   ])
   if (data && data.length > 0) {
     const existingKeys = new Set(factorColumns.map(c => c.key))
@@ -171,9 +176,9 @@ export function ResultsMainView({ data, factorMeta = [] }: ResultsMainViewProps)
         </thead>
         <tbody>
           {getSortedData().map((record, index) => {
-            const currentPrice = record.当前价格 || record.收盘 || 0
-            const changePct = record.涨跌幅 || 0
-            const compositeScore = record.综合评分 || 0
+            const currentPrice = getValue(record, '当前价格')
+            const changePct = getValue(record, '涨跌幅')
+            const compositeScore = record.综合评分 || record.overall_score || 0
 
             return (
               <tr key={record.symbol} className="border-t dark:border-gray-700">

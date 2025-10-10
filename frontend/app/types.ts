@@ -12,6 +12,13 @@ export type FactorRecord = {
   支撑评分?: number
   综合评分?: number
   涨跌幅?: number
+  // English field names from backend
+  currentPrice?: number
+  changePct?: number
+  change_pct?: number
+  turnover?: number
+  ranking?: number
+  overall_score?: number
   [key: string]: any
 }
 

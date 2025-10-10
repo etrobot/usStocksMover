@@ -1,6 +1,18 @@
 from __future__ import annotations
 from typing import List
 from fastapi import HTTPException
+
+
+def convert_numpy_types(obj):
+    """Convert numpy types to Python native types for JSON serialization"""
+    if hasattr(obj, 'item'):  # numpy scalar
+        return obj.item()
+    elif isinstance(obj, dict):
+        return {k: convert_numpy_types(v) for k, v in obj.items()}
+    elif isinstance(obj, list):
+        return [convert_numpy_types(item) for item in obj]
+    else:
+        return obj
 from models import (
     RunRequest,
     RunResponse,
@@ -58,6 +70,12 @@ def stop_analysis(task_id: str) -> TaskResult:
     from utils import bump_task_version
 
     bump_task_version(task_id)
+    
+    # Convert numpy types to avoid serialization errors
+    converted_data = convert_numpy_types(task.result["data"]) if task.result else None
+    converted_count = convert_numpy_types(task.result["count"]) if task.result else None
+    converted_extended = convert_numpy_types(task.result.get("extended")) if task.result else None
+    
     return TaskResult(
         task_id=task.task_id,
         status=task.status,
@@ -67,9 +85,9 @@ def stop_analysis(task_id: str) -> TaskResult:
         completed_at=task.completed_at,
         top_n=task.top_n,
         selected_factors=task.selected_factors,
-        data=task.result["data"] if task.result else None,
-        count=task.result["count"] if task.result else None,
-        extended=task.result.get("extended") if task.result else None,
+        data=converted_data,
+        count=converted_count,
+        extended=converted_extended,
         error=task.error,
     )
 
@@ -81,6 +99,11 @@ def get_task_status(task_id: str) -> TaskResult:
         raise HTTPException(status_code=404, detail="Task not found")
 
     # Note: this endpoint is kept for compatibility/polling but SSE is preferred.
+    # Convert numpy types to avoid serialization errors
+    converted_data = convert_numpy_types(task.result["data"]) if task.result else None
+    converted_count = convert_numpy_types(task.result["count"]) if task.result else None
+    converted_extended = convert_numpy_types(task.result.get("extended")) if task.result else None
+    
     return TaskResult(
         task_id=task.task_id,
         status=task.status,
@@ -90,9 +113,9 @@ def get_task_status(task_id: str) -> TaskResult:
         completed_at=task.completed_at,
         top_n=task.top_n,
         selected_factors=task.selected_factors,
-        data=task.result["data"] if task.result else None,
-        count=task.result["count"] if task.result else None,
-        extended=task.result.get("extended") if task.result else None,
+        data=converted_data,
+        count=converted_count,
+        extended=converted_extended,
         error=task.error,
     )
 
@@ -103,6 +126,11 @@ def get_latest_results() -> TaskResult | Message:
     if not last_task:
         return Message(message="No results yet. POST /run to start a calculation.")
 
+    # Convert numpy types to avoid serialization errors
+    converted_data = convert_numpy_types(last_task.result["data"]) if last_task.result else None
+    converted_count = convert_numpy_types(last_task.result["count"]) if last_task.result else None
+    converted_extended = convert_numpy_types(last_task.result.get("extended")) if last_task.result else None
+    
     return TaskResult(
         task_id=last_task.task_id,
         status=last_task.status,
@@ -112,9 +140,9 @@ def get_latest_results() -> TaskResult | Message:
         completed_at=last_task.completed_at,
         top_n=last_task.top_n,
         selected_factors=last_task.selected_factors,
-        data=last_task.result["data"] if last_task.result else None,
-        count=last_task.result["count"] if last_task.result else None,
-        extended=last_task.result.get("extended") if last_task.result else None,
+        data=converted_data,
+        count=converted_count,
+        extended=converted_extended,
         error=last_task.error,
     )
 
@@ -122,8 +150,14 @@ def get_latest_results() -> TaskResult | Message:
 def list_all_tasks() -> List[TaskResult]:
     """List all tasks"""
     all_tasks = get_all_tasks()
-    return [
-        TaskResult(
+    results = []
+    for task in all_tasks.values():
+        # Convert numpy types to avoid serialization errors
+        converted_data = convert_numpy_types(task.result["data"]) if task.result else None
+        converted_count = convert_numpy_types(task.result["count"]) if task.result else None
+        converted_extended = convert_numpy_types(task.result.get("extended")) if task.result else None
+        
+        results.append(TaskResult(
             task_id=task.task_id,
             status=task.status,
             progress=task.progress,
@@ -132,13 +166,12 @@ def list_all_tasks() -> List[TaskResult]:
             completed_at=task.completed_at,
             top_n=task.top_n,
             selected_factors=task.selected_factors,
-            data=task.result["data"] if task.result else None,
-            count=task.result["count"] if task.result else None,
-            extended=task.result.get("extended") if task.result else None,
+            data=converted_data,
+            count=converted_count,
+            extended=converted_extended,
             error=task.error,
-        )
-        for task in all_tasks.values()
-    ]
+        ))
+    return results
 
 
 def login_user(request: AuthRequest) -> AuthResponse:

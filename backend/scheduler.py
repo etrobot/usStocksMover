@@ -184,9 +184,9 @@ class TaskScheduler:
         try:
             # 第一阶段：从雅虎财经获取成交额前10的股票
             logger.info("Fetching top 10 stocks by turnover from Yahoo Finance")
-            from market_data import fetch_top_symbols_by_turnover
+            from market_data import fetch_top_symbols
             
-            top_stocks_df = fetch_top_symbols_by_turnover(top_n=10)
+            top_stocks_df = fetch_top_symbols(top_n=10)
             
             if top_stocks_df.empty:
                 logger.error("Failed to fetch top stocks by turnover")

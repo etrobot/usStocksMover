@@ -16,7 +16,11 @@ def save_stock_symbols_to_db() -> int:
     
     try:
         # 获取股票数据
-        stocks_df = fetch_us_stocks_symbols()
+        try:
+            stocks_df = fetch_us_stocks_symbols()
+        except Exception as fetch_error:
+            logger.error(f"Failed to fetch stock symbols: {fetch_error}")
+            return 0
         
         if stocks_df.empty:
             logger.warning("No stock data available to save")
@@ -33,22 +37,12 @@ def save_stock_symbols_to_db() -> int:
                 if existing:
                     # 更新现有记录
                     existing.name = row['name']
-                    existing.sector = row['sector']
-                    existing.industry = row['industry']
-                    existing.market_cap = row['marketCap']
-                    existing.exchange = row['exchange']
-                    existing.currency = row['currency']
                     existing.updated_at = datetime.now()
                 else:
                     # 创建新记录
                     stock = StockSymbol(
                         symbol=row['symbol'],
-                        name=row['name'],
-                        sector=row['sector'],
-                        industry=row['industry'],
-                        market_cap=row['marketCap'],
-                        exchange=row['exchange'],
-                        currency=row['currency']
+                        name=row['name']
                     )
                     session.add(stock)
                 
@@ -130,12 +124,7 @@ def get_stock_symbols_from_db() -> pd.DataFrame:
             data = [
                 {
                     'symbol': s.symbol,
-                    'name': s.name,
-                    'sector': s.sector,
-                    'industry': s.industry,
-                    'marketCap': s.market_cap,
-                    'exchange': s.exchange,
-                    'currency': s.currency
+                    'name': s.name
                 }
                 for s in symbols
             ]
@@ -202,8 +191,8 @@ def update_stock_data(top_n: int = 50) -> Dict[str, int]:
         # 2. 获取需要更新的股票列表
         stocks_df = get_stock_symbols_from_db()
         if not stocks_df.empty:
-            # 按市值排序获取前N个
-            stocks_df = stocks_df.sort_values('marketCap', ascending=False).head(top_n)
+            # 直接取前N个股票
+            stocks_df = stocks_df.head(top_n)
             symbols = stocks_df['symbol'].tolist()
             
             # 3. 更新每只股票的历史数据

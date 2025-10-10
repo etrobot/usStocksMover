@@ -17,7 +17,12 @@ from utils import (
     TASK_THREADS,
 )
 from .analysis_task_runner import run_analysis_task
-from .news_evaluation_task_runner import run_news_evaluation_task
+try:
+    from .news_evaluation_task_runner import run_news_evaluation_task
+except ImportError:
+    # Handle missing openai dependency gracefully
+    def run_news_evaluation_task(*args, **kwargs):
+        raise ImportError("News evaluation requires 'openai' package to be installed")
 
 logger = logging.getLogger(__name__)
 

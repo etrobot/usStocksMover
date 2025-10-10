@@ -15,7 +15,7 @@ from utils import (
     update_task_progress,
     set_last_completed_task,
 )
-from market_data import fetch_top_symbols_by_turnover
+from market_data import fetch_top_symbols
 from news_data import fetch_stocks_news, NewsItem
 from llm_utils import evaluate_content_with_llm
 from config.evaluation_criteria import STOCKS_EVALUATION_CRITERIA, CATEGORY
@@ -70,7 +70,7 @@ def run_news_evaluation_task(
         if check_cancel():
             return
 
-        top_symbols_df = fetch_top_symbols_by_turnover(top_n)
+        top_symbols_df = fetch_top_symbols(top_n)
         if top_symbols_df.empty:
             raise Exception("Failed to fetch top stocks by turnover.")
 

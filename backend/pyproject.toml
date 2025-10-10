@@ -17,6 +17,7 @@ dependencies = [
     "openai",
     "apscheduler",
     "akshare>=1.17.63",
+    "feedparser",
 ]
 [tool.uv]
 dev-dependencies = [

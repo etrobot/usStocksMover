@@ -8,7 +8,7 @@ interface SymbolLinkProps {
 
 function getStockUrl(symbol: string) {
   // 雅虎财经股票链接
-  return `https://finance.yahoo.com/quote/${symbol}`;
+  return `https://xueqiu.com/S/${symbol}`;
 }
 
 export function SymbolLink({ symbol, name, className = '' }: SymbolLinkProps) {

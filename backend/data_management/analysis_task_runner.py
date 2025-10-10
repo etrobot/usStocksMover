@@ -8,7 +8,7 @@ import threading
 
 from models import TaskStatus
 from utils import update_task_progress, TASKS
-from market_data.data_fetcher import fetch_top_symbols_by_market_cap, fetch_history
+from market_data.data_fetcher import fetch_top_symbols, fetch_history
 from factors import list_factors, run_factor_calculations
 from data_management.us_stocks_data_manager import update_stock_data
 
@@ -33,8 +33,8 @@ def run_analysis_task(
         # 更新任务状态
         update_task_progress(task_id, 0.05, "正在获取股票列表...")
         
-        # 1. 获取按市值排序的前N个股票
-        stocks_df = fetch_top_symbols_by_market_cap(top_n)
+        # 1. 获取按涨幅排序的前N个股票
+        stocks_df = fetch_top_symbols(top_n)
         
         if stop_event and stop_event.is_set():
             logger.info(f"Task {task_id} stopped during stock list fetch")
@@ -103,10 +103,15 @@ def run_analysis_task(
         # 6. 整合结果
         update_task_progress(task_id, 0.9, "正在生成分析报告...")
         
+        # 检查 factor_results 是否有 symbol 列，如果有，设置为索引
+        if hasattr(factor_results, 'columns') and 'symbol' in factor_results.columns:
+            factor_results = factor_results.set_index('symbol')
+        
         # 将结果转换为前端可用的格式
         result_data = []
         for symbol in symbols:
-            if symbol not in factor_results:
+            if symbol not in factor_results.index:
+                logger.debug(f"跳过符号 {symbol}: 不在 factor_results 索引中")
                 continue
             
             # 获取股票基本信息
@@ -117,11 +122,9 @@ def run_analysis_task(
             result_item = {
                 'symbol': symbol,
                 'name': stock_info.get('name', symbol),
-                'sector': stock_info.get('sector', 'Unknown'),
-                'industry': stock_info.get('industry', 'Unknown'),
-                'marketCap': stock_info.get('marketCap', 0),
-                'currentPrice': 0,  # 可以从历史数据中获取最新价格
-                'changePct': 0,     # 可以从历史数据中计算
+                'turnover': stock_info.get('turnover', 0),
+                'currentPrice': stock_info.get('currentPrice', 0),
+                'changePct': stock_info.get('change_pct', 0),
                 'ranking': 0,       # 需要根据分数排序
             }
             
@@ -143,6 +146,8 @@ def run_analysis_task(
             
             result_data.append(result_item)
         
+        logger.info(f"成功处理 {len(result_data)} 个股票符号")
+        
         # 按综合分数排序
         result_data.sort(key=lambda x: x.get('overall_score', 0), reverse=True)
         
@@ -151,8 +156,11 @@ def run_analysis_task(
             item['ranking'] = i + 1
         
         # 7. 保存结果到缓存
-        from data_management.services import clear_analysis_cache
-        clear_analysis_cache()
+        try:
+            from data_management.services import clear_analysis_cache
+            clear_analysis_cache()
+        except ImportError as e:
+            logger.warning(f"Could not import clear_analysis_cache: {e}, continuing without cache clearing")
         
         logger.info(f"📊 构造分析结果对象...")
         result = {
@@ -192,8 +200,21 @@ def run_analysis_task(
             os.makedirs(os.path.dirname(absolute_path), exist_ok=True)
             logger.info(f"目录已创建或存在: {os.path.dirname(absolute_path)}")
             
+            # Convert numpy types to Python native types for JSON serialization
+            def convert_numpy_types(obj):
+                if hasattr(obj, 'item'):  # numpy scalar
+                    return obj.item()
+                elif isinstance(obj, dict):
+                    return {k: convert_numpy_types(v) for k, v in obj.items()}
+                elif isinstance(obj, list):
+                    return [convert_numpy_types(item) for item in obj]
+                else:
+                    return obj
+            
+            ranking_data_serializable = convert_numpy_types(ranking_data)
+            
             with open(absolute_path, 'w', encoding='utf-8') as f:
-                json.dump(ranking_data, f, ensure_ascii=False, indent=2)
+                json.dump(ranking_data_serializable, f, ensure_ascii=False, indent=2)
             
             logger.info(f"✅ 成功保存排名数据到文件: {absolute_path}")
             
@@ -260,12 +281,9 @@ def format_analysis_results(
         result_item = {
             'symbol': symbol,
             'name': stock_info.get('name', symbol),
-            'sector': stock_info.get('sector', 'Unknown'),
-            'industry': stock_info.get('industry', 'Unknown'),
-            'marketCap': stock_info.get('marketCap', 0),
-            'exchange': stock_info.get('exchange', 'Unknown'),
-            'currentPrice': 0,
-            'changePct': 0,
+            'turnover': stock_info.get('turnover', 0),
+            'currentPrice': stock_info.get('currentPrice', 0),
+            'changePct': stock_info.get('change_pct', 0),
             'ranking': 0,
         }
         
